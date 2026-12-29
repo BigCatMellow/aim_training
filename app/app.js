@@ -20,7 +20,7 @@
     { id: 'cod', n: 'CoD (MW / Warzone)', yaw: 0.0066, fov: 100 }, { id: 'tf2', n: 'Titanfall 2', yaw: 0.022, fov: 100 },
     { id: 'ql', n: 'Quake Live', yaw: 0.022, fov: 110 }, { id: 'custom', n: 'Custom yaw', yaw: null, fov: 100 }
   ];
-  let cfg = { dpi: 800, game: 'val', sens: 0.4, fov: 103, custom: 0.022, xhair: 'cross', xc: '#8fbf9a', tc: '#ff6b57', snd: true, adaptive: true, diff: {}, ts: 0,
+  let cfg = { dpi: 800, game: 'val', sens: 0.4, fov: 103, custom: 0.022, xhair: 'cross', xc: '#8fd694', tc: '#f0a35c', snd: true, adaptive: true, diff: {}, ts: 0,
     hudLite: false, selfChk: false, arcs: {}, focus: null, calib: [] };
   const gameOf = id => GAMES.find(g => g.id === id) || GAMES[0];
   const yawOf = id => { const g = gameOf(id); return g.yaw == null ? (+cfg.custom || 0.022) : g.yaw; };
@@ -224,14 +224,17 @@
   function calibRate() { const c = (cfg.calib || []).slice(-6); return c.length >= 4 ? c.filter(x => x).length / c.length : null; }
   function askSelfCheck(s, done) {
     const sc = selfCheckFor(s); if (!sc) return done('');
-    $('resCard').innerHTML = `<h2>${esc(sname(s.scn))}</h2><div class="q"><b>${sc.q}</b><p class="small">Reading your own errors is a skill. Predict first, then compare.</p>
-      <div class="row">${sc.opts.map(([k, l]) => `<button class="ghost" data-sc="${k}">${l}</button>`).join('')}</div></div>`;
+    $('resCard').innerHTML = `<span class="tag">Self-check · ${esc(sname(s.scn))}</span><div class="question"><b>${(q => q.charAt(0).toUpperCase() + q.slice(1))(sc.q.replace('Before the numbers: ', ''))}</b><p>Reading your own errors is a skill. Predict first, then compare.</p>
+      <div class="things">${sc.opts.map(([k, l]) => `<button class="thing" data-sc="${k}">${l}</button>`).join('')}</div></div>`;
     show('result');
-    $('resCard').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => {
+    const btns = [...$('resCard').querySelectorAll('[data-sc]')];
+    btns.forEach(b => b.onclick = () => {
       const ok = b.dataset.sc === sc.truth;
+      btns.forEach(x => { x.disabled = true; if (x.dataset.sc === sc.truth) x.classList.add('right'); });
+      if (!ok) { b.classList.add('wrong'); b.disabled = false; b.style.pointerEvents = 'none'; }
       cfg.calib = (cfg.calib || []).concat([ok]).slice(-30); Store.saveCfg();
       const rate = calibRate();
-      done(`<div class="ins"><div class="${ok ? '' : 'bad'}"><span class="cls">Self-check</span>${ok ? 'Your read matched' : "Your read didn't match"}: measured ${esc(sc.meas)}.${rate != null && rate < 0.5 ? ' You often misread your own misses: watch where the crosshair stops on the next run.' : ''}</div></div>`);
+      setTimeout(() => done(`<div class="ins"><div class="${ok ? '' : 'bad'}"><span class="cls">Self-check</span>${ok ? 'Your read matched' : "Your read didn't match"}: measured ${esc(sc.meas)}.${rate != null && rate < 0.5 ? ' You often misread your own misses: watch where the crosshair stops on the next run.' : ''}</div></div>`), window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
     });
   }
 
@@ -242,10 +245,10 @@
     const x0 = Math.min(...xs) - r - 1, x1 = Math.max(...xs) + r + 1, y0 = Math.min(...ys) - r - 1, y1 = Math.max(...ys) + r + 1;
     const W = 400, H = 220, k = Math.min(W / (x1 - x0), H / (y1 - y0)), ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
     const X = x => (ox + (x - x0) * k).toFixed(1), Y = y => (H - (oy + (y - y0) * k)).toFixed(1);
-    let h = `<circle cx="${X(+tr.t[0])}" cy="${Y(+tr.t[1])}" r="${Math.max(3, r * k).toFixed(1)}" fill="rgba(255,107,87,.35)" stroke="#ff6b57"/>`;
-    h += `<polyline fill="none" stroke="#efe6da" stroke-width="2" points="${tr.p.map(p => X(+p[0]) + ',' + Y(+p[1])).join(' ')}"/>`;
-    h += `<circle cx="${X(0)}" cy="${Y(0)}" r="4" fill="#8fbf9a"/>`;
-    if (Array.isArray(tr.e)) h += `<path d="M${X(+tr.e[0]) - 5},${Y(+tr.e[1]) - 5}l10,10m0,-10l-10,10" stroke="#e6b35a" stroke-width="2"/>`;
+    let h = `<circle cx="${X(+tr.t[0])}" cy="${Y(+tr.t[1])}" r="${Math.max(3, r * k).toFixed(1)}" fill="rgba(240,163,92,.35)" stroke="#f0a35c"/>`;
+    h += `<polyline fill="none" stroke="#e9dfcb" stroke-width="2" points="${tr.p.map(p => X(+p[0]) + ',' + Y(+p[1])).join(' ')}"/>`;
+    h += `<circle cx="${X(0)}" cy="${Y(0)}" r="4" fill="#8fd694"/>`;
+    if (Array.isArray(tr.e)) h += `<path d="M${X(+tr.e[0]) - 5},${Y(+tr.e[1]) - 5}l10,10m0,-10l-10,10" stroke="#f0dca8" stroke-width="2"/>`;
     return `<figure style="margin:8px 0;display:grid;gap:6px"><svg class="trace" viewBox="0 0 ${W} ${H}" role="img" aria-label="Crosshair path to your slowest target">${h}</svg><figcaption class="small">Your slowest target (${num(+tr.mt * 1000)} ms). Green = start, white = your path, yellow × = where your first movement stopped, red = target.</figcaption></figure>`;
   }
 
@@ -495,25 +498,25 @@
   function radar(svg, dims) {
     const cx = 150, cy = 150, R = 100, n = dims.length, pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
     let h = '';
-    for (const f of [0.25, 0.5, 0.75, 1]) h += `<polygon points="${dims.map((d, i) => pt(i, R * f).join(',')).join(' ')}" fill="none" stroke="#3d332b"/>`;
-    dims.forEach((d, i) => { const [x, y] = pt(i, R); h += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#3d332b"/>`; });
-    h += `<polygon points="${dims.map((d, i) => pt(i, R * (d.v == null ? 0 : d.v / 100)).join(',')).join(' ')}" fill="rgba(255,107,87,.28)" stroke="#ff6b57" stroke-width="2"/>`;
-    dims.forEach((d, i) => { const [x, y] = pt(i, R + 22), anc = x < cx - 10 ? 'end' : x > cx + 10 ? 'start' : 'middle'; h += `<text x="${x}" y="${y + 4}" text-anchor="${anc}" fill="${d.v == null ? '#6b5d50' : '#efe6da'}" font-size="13" font-family="Rubik">${d.n}</text>`; });
-    svg.innerHTML = h;
+    for (const f of [0.25, 0.5, 0.75, 1]) h += `<polygon points="${dims.map((d, i) => pt(i, R * f).join(',')).join(' ')}" fill="none" stroke="#49463e"/>`;
+    dims.forEach((d, i) => { const [x, y] = pt(i, R); h += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#49463e"/>`; });
+    h += `<polygon points="${dims.map((d, i) => pt(i, R * (d.v == null ? 0 : d.v / 100)).join(',')).join(' ')}" fill="rgba(240,163,92,.26)" stroke="#f0a35c" stroke-width="2"/>`;
+    dims.forEach((d, i) => { const [x, y] = pt(i, R + 22), anc = x < cx - 10 ? 'end' : x > cx + 10 ? 'start' : 'middle'; h += `<text x="${x}" y="${y + 4}" text-anchor="${anc}" fill="${d.v == null ? '#6f6a5e' : '#e9dfcb'}" font-size="13" font-weight="600" letter-spacing="1" font-family="Bahnschrift, Roboto Condensed, Arial Narrow, sans-serif">${d.n.toUpperCase()}</text>`; });
+    svg.setAttribute('viewBox', '-48 -6 396 312'); svg.innerHTML = h;
   }
   function chart(svg, series, o) {
     const W = svg.clientWidth || 300, H = svg.clientHeight || 220, P = { l: 40, r: 10, t: 10, b: 24 };
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const pts = series.flatMap(s => s.pts);
-    if (pts.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#a8998a" font-size="14" font-family="Rubik">${esc(o.empty || 'Not enough data yet')}</text>`; return; }
+    if (pts.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#b8b2a5" font-size="14" font-family="Bahnschrift, Roboto Condensed, Arial Narrow, sans-serif">${esc(o.empty || 'Not enough data yet')}</text>`; return; }
     let x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = o.y0 != null ? o.y0 : Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
     if (o.band) { y0 = Math.min(y0, o.band[0]); y1 = Math.max(y1, o.band[1]); }
     if (x1 === x0) x1 = x0 + 1; if (y1 === y0) y1 = y0 + 1; const yp = (y1 - y0) * 0.08; y1 += yp; if (o.y0 == null) y0 -= yp;
     const X = x => P.l + (x - x0) / (x1 - x0) * (W - P.l - P.r), Y = y => H - P.b - (y - y0) / (y1 - y0) * (H - P.t - P.b);
     let h = '';
-    if (o.band) h += `<rect x="${P.l}" y="${Y(o.band[1])}" width="${W - P.l - P.r}" height="${Math.max(0, Y(o.band[0]) - Y(o.band[1]))}" fill="rgba(143,191,154,.12)"/>`;
-    for (let i = 0; i <= 3; i++) { const v = y0 + (y1 - y0) * i / 3, y = Y(v); h += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="#3d332b"/><text x="${P.l - 6}" y="${y + 4}" text-anchor="end" fill="#a8998a" font-size="12" font-family="Rubik">${o.yf ? o.yf(v) : Math.round(v)}</text>`; }
-    if (o.xl) h += `<text x="${P.l}" y="${H - 6}" fill="#a8998a" font-size="12" font-family="Rubik">${esc(o.xl[0])}</text><text x="${W - P.r}" y="${H - 6}" text-anchor="end" fill="#a8998a" font-size="12" font-family="Rubik">${esc(o.xl[1])}</text>`;
+    if (o.band) h += `<rect x="${P.l}" y="${Y(o.band[1])}" width="${W - P.l - P.r}" height="${Math.max(0, Y(o.band[0]) - Y(o.band[1]))}" fill="rgba(143,214,148,.12)"/>`;
+    for (let i = 0; i <= 3; i++) { const v = y0 + (y1 - y0) * i / 3, y = Y(v); h += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="#49463e"/><text x="${P.l - 6}" y="${y + 4}" text-anchor="end" fill="#b8b2a5" font-size="12" font-family="Bahnschrift, Roboto Condensed, Arial Narrow, sans-serif">${o.yf ? o.yf(v) : Math.round(v)}</text>`; }
+    if (o.xl) h += `<text x="${P.l}" y="${H - 6}" fill="#b8b2a5" font-size="12" font-family="Bahnschrift, Roboto Condensed, Arial Narrow, sans-serif">${esc(o.xl[0])}</text><text x="${W - P.r}" y="${H - 6}" text-anchor="end" fill="#b8b2a5" font-size="12" font-family="Bahnschrift, Roboto Condensed, Arial Narrow, sans-serif">${esc(o.xl[1])}</text>`;
     for (const s of series) {
       if (s.line) h += `<polyline fill="none" stroke="${s.c}" stroke-width="2" points="${s.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
       if (s.dots) h += s.pts.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${s.r || 3}" fill="${s.c}" opacity="${s.op || 1}"/>`).join('');
@@ -524,13 +527,14 @@
   /* =================== views =================== */
   const TABS = [['home', 'Home'], ['skills', 'Skills'], ['train', 'Train'], ['assess', 'Assess'], ['sens', 'Sens'], ['progress', 'Progress'], ['coach', 'Coach']];
   let cur = 'home';
-  $('tabs').innerHTML = TABS.map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('');
+  $('tabs').innerHTML = TABS.map(([k, n], i) => `<button class="item" data-v="${k}" style="--seed:${i * 7 + 3};--tilt:${[-1.2, .9, -.7, 1.1, -1, .8, -1.3][i]}deg"><span>${n}</span></button>`).join('');
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
   function go(v) {
     if (Q) return;
     cur = v;
     for (const [k] of TABS) $('v-' + k).hidden = k !== v;
-    for (const b of $('tabs').children) b.setAttribute('aria-current', b.dataset.v === v);
+    for (const b of $('tabs').children) { b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'); b.classList.toggle('on', b.dataset.v === v); }
+    papers($('tabs'));
     $('views').scrollTop = 0; render();
   }
   function render() {
@@ -553,7 +557,7 @@
     const k = cfg.focus, st = k && arcSt(k);
     if (!st) {
       const pr = profile(), weak = pr.dims.filter(d => d.v != null).sort((a, b) => a.v - b.v)[0];
-      return `<span class="small">Your focus</span><h3>${weak ? 'Train ' + weak.n.toLowerCase() : 'Find your starting point'}</h3>
+      return `<span class="tag">Your focus</span><h3>${weak ? 'Train ' + weak.n.toLowerCase() : 'Find your starting point'}</h3>
         <p class="muted">${weak ? `${weak.n} is your lowest skill (${num(weak.v)}). A skill arc trains it with a baseline, guided practice and a next-day transfer test.` : 'Take the 4-minute assessment to see your six skills, then pick one to train.'}</p>
         <div class="row">${weak ? `<button data-arc="${weak.k}" data-act="start">Start ${weak.n} arc</button>` : '<button id="fAssess">Take assessment</button>'}</div>`;
     }
@@ -563,7 +567,7 @@
       : st.st === 'done' ? `<button data-v2="skills">Pick next skill</button>`
       : ready && !lock ? `<button data-arc="${k}" data-act="xfer">Take transfer test</button><button class="ghost" data-arc="${k}" data-act="prac">Practice</button>`
       : `<button data-arc="${k}" data-act="prac">Continue practice</button>`;
-    return `<span class="small">Your focus · ${label}</span><h3>${D.n}</h3><p class="muted">${esc(A.goal)}</p>
+    return `<span class="tag">Your focus · ${label}</span><h3>${D.n}</h3><p class="muted">${esc(A.goal)}</p>
       <div class="nums"><div><b>${num(st.base)}</b>baseline</div><div><b>${num(st.prevAvg)}</b>last practice</div><div><b>${st.base == null ? '–' : num(arcPass(st))}</b>transfer target</div></div>
       ${pipsHTML(st)}${lock ? '<span class="small">The transfer test waits a day so it measures what you kept overnight.</span>' : ''}
       <div class="row">${btn}</div>`;
@@ -746,15 +750,15 @@
     if (used.some(d => d.id === keep)) sel.value = keep;
     const ss = Store.sessions.filter(s => s.scn === sel.value && s.mode !== 'sens').slice(-60), sc = ss.map(s => Number(s.score) || 0);
     const recent = sc.slice(-10), spread = sd(recent), mid = avg(recent);
-    chart($('pLine'), [{ pts: sc.map((v, i) => [i, v]), c: '#ff6b57', line: 1, dots: 1 }], { empty: 'Play a scenario twice to see a trend', xl: ss.length ? [day(ss[0].ts), day(ss[ss.length - 1].ts)] : null, band: spread != null && recent.length >= 4 ? [mid - spread, mid + spread] : null });
+    chart($('pLine'), [{ pts: sc.map((v, i) => [i, v]), c: '#f0a35c', line: 1, dots: 1 }], { empty: 'Play a scenario twice to see a trend', xl: ss.length ? [day(ss[0].ts), day(ss[ss.length - 1].ts)] : null, band: spread != null && recent.length >= 4 ? [mid - spread, mid + spread] : null });
     if (sc.length >= 6) {
       const prevSet = sc.slice(-10, -5).length ? sc.slice(-10, -5) : sc.slice(0, -5), a = avg(prevSet), b = avg(sc.slice(-5)), dlt = b - a;
       const real = spread != null && Math.abs(dlt) > spread;
       $('pLineNote').textContent = `Last 5 avg ${Math.round(b)} vs previous ${Math.round(a)} (${dlt >= 0 ? '+' : ''}${Math.round(dlt)}). Run-to-run spread ±${Math.round(spread || 0)} (green band). ${real ? (dlt > 0 ? 'That gain is bigger than the noise.' : 'That drop is bigger than the noise; check fatigue or setup.') : 'Within noise: not a real change yet.'}`;
     } else $('pLineNote').textContent = sc.length ? 'Need 6+ runs before a trend means anything. Early runs include getting used to the drill.' : '';
     const D = deep();
-    const fitLine = D.a != null ? (() => { const xs = D.pts.map(p => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs); return [{ pts: [[x0, D.a + D.b * x0], [x1, D.a + D.b * x1]], c: '#8fbf9a', line: 1 }]; })() : [];
-    chart($('pFitts'), [{ pts: D.pts.slice(-400), c: '#ff6b57', dots: 1, r: 2.5, op: 0.5 }].concat(fitLine), { empty: 'Play click scenarios to fill this in', yf: v => v.toFixed(1) + 's', y0: 0, xl: ['easy (low ID)', 'hard (high ID)'] });
+    const fitLine = D.a != null ? (() => { const xs = D.pts.map(p => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs); return [{ pts: [[x0, D.a + D.b * x0], [x1, D.a + D.b * x1]], c: '#8fd694', line: 1 }]; })() : [];
+    chart($('pFitts'), [{ pts: D.pts.slice(-400), c: '#f0a35c', dots: 1, r: 2.5, op: 0.5 }].concat(fitLine), { empty: 'Play click scenarios to fill this in', yf: v => v.toFixed(1) + 's', y0: 0, xl: ['easy (low ID)', 'hard (high ID)'] });
     $('pFittsNote').textContent = D.a != null ? `Each dot is one target. Throughput ${D.tp.toFixed(2)} bits/s; slope ${Math.round(D.b * 1000)} ms per bit (lower = hard targets cost you less). Across ${D.n} targets: ${num(D.dwell)} ms on target before clicking, ${num(D.pass, 2)} slide-throughs per target, ${num(D.dirErr)}° start direction error.` : 'Each dot will be one target: time to hit against difficulty.';
     const maxMt = Math.max(0.001, ...D.dir.map(d => d.mt || 0), ...D.bins.map(d => d.mt || 0));
     const bars = rows => rows.map(d => `<div class="br"><span>${d.k}<br><span class="small">${d.n} hits</span></span><div class="bt"><div class="bf ${d.mt && d.mt === Math.max(...rows.map(x => x.mt || 0)) ? 'hot' : ''}" style="width:${d.mt ? clamp(d.mt / maxMt * 100, 4, 100) : 0}%"></div></div><span class="small">${d.mt ? Math.round(d.mt * 1000) + ' ms' : '–'}<br>${d.os != null ? (d.os > 0 ? '+' : '') + Math.round(d.os) + '%' : ''}</span></div>`).join('');
@@ -763,6 +767,8 @@
       Object.values(SC).map(d => { const xs = Store.sessions.filter(s => s.scn === d.id && s.mode !== 'sens').map(s => Number(s.score) || 0); return `<tr><td>${d.name}</td><td class="num">${xs.length ? Math.max(...xs) : '–'}</td><td class="num">${xs.length ? Math.round(avg(xs.slice(-5))) : '–'}</td><td class="num">${xs.length >= 4 ? '±' + Math.round(sd(xs.slice(-10))) : '–'}</td><td class="num">${xs.length}</td></tr>`; }).join('') + '</tbody>';
   }
   $('pScn').addEventListener('change', renderProgress);
+  const navRO = new ResizeObserver(() => { $('stage').style.setProperty('--navh', $('nav').offsetHeight + 'px'); papers($('tabs')); });
+  navRO.observe($('nav'));
   const chartRO = new ResizeObserver(() => { if (cur === 'progress' && !Q) renderProgress(); });
   chartRO.observe($('pLine'));
 
@@ -857,7 +863,7 @@ Give 2-4 diagnosis items, 4-7 plan items totalling 10-20 minutes (each run is 20
     const fa = c.focus_arc && arcOf(c.focus_arc), plan = c.plan || { title: 'Plan', items: WARMUP };
     $('coachOut').innerHTML = `<div class="panel" style="grid-column:1/-1"><span class="small">${c.ai ? 'AI coach' : 'Built-in analysis'} · ${day(c.ts || Date.now())}${c.runs ? ` · based on ${Number(c.runs)} runs` : ''}</span><h3 id="coachHead">${esc(c.headline)}</h3><p class="lead">${esc(c.summary)}</p>
         ${c.strengths && c.strengths.length ? `<div class="row">${c.strengths.map(s => `<span class="chip on">${esc(s)}</span>`).join('')}</div>` : ''}
-        ${c.self_check ? `<div class="q"><span class="small">Ask yourself during the next session</span><b>${esc(c.self_check)}</b></div>` : ''}</div>
+        ${c.self_check ? `<div class="question"><span class="tag">Ask yourself during the next session</span><b>${esc(c.self_check)}</b></div>` : ''}</div>
       <div class="panel"><h3>Diagnosis</h3><div class="diag">${(c.diagnosis || []).map(d => `<div class="dg"><span class="small">${esc(d.cls || '')}${d.area ? ' · ' + esc(d.area) : ''}</span><b>${esc(d.finding)}</b>${d.evidence ? `<span class="ev">Measured: ${esc(d.evidence)}</span>` : ''}${d.fix ? `<span class="fx">${esc(d.fix)}</span>` : ''}</div>`).join('')}</div>
         <p class="small">"Measured" lines come from your telemetry. The bold read and the fix are ${c.ai ? "the AI coach's interpretation" : 'rule-based'}.</p></div>
       <div class="panel"><h3>${esc(plan.title)}</h3><div class="plan">${plan.items.map((it, i) => `<div class="pi"><span class="n">${i + 1}</span><div><b>${esc(sname(it.scenario))}</b><div class="cue">${esc(it.cue)}</div></div><span class="muted">×${Number(it.runs) || 1}</span></div>`).join('')}</div>
@@ -926,7 +932,8 @@ You may recommend scenarios from this list by name:\n${SCN_LIST}\n\n${GLOSSARY}\
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ view: cur }));
   function boot(d) {
-    Store.loadLocal(); if (!cfg.arcs || typeof cfg.arcs !== 'object') cfg.arcs = {}; if (!Array.isArray(cfg.calib)) cfg.calib = [];
+    Store.loadLocal(); if (cfg.xc === '#8fbf9a') cfg.xc = '#8fd694'; if (cfg.tc === '#ff6b57') cfg.tc = '#f0a35c';
+    if (!cfg.arcs || typeof cfg.arcs !== 'object') cfg.arcs = {}; if (!Array.isArray(cfg.calib)) cfg.calib = [];
     applyEngine();
     go(d && TABS.some(t => t[0] === d.view) ? d.view : 'home');
     Store.initCloud();

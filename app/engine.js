@@ -10,7 +10,8 @@ window.E = (() => {
 
   const cam = { yaw: 0, pitch: 0 };
   const B = { f: [0, 0, 1], r: [1, 0, 0], u: [0, 1, 0] };
-  const S = { fov: 103, dpc: 0.028, xhair: 'cross', xc: '#8fbf9a', tc: '#ff6b57', snd: true };
+  const S = { fov: 103, dpc: 0.028, xhair: 'cross', xc: '#8fd694', tc: '#f0a35c', snd: true };
+  const HEAD = 'Bahnschrift, "Roboto Condensed", "Arial Narrow", system-ui, sans-serif';
   let cv, ctx, W2 = 0, H2 = 0, F = 1, dpr = 1;
   let R = null, hooks = {}, raw = null, skip = 0, ax = 0, ay = 0, spd = 0, vyaw = 0, lastYaw = 0, last = now();
   let fx = [], wait = null, ac = null, lockWaiters = [];
@@ -34,12 +35,12 @@ window.E = (() => {
   const WORLD = [];
   {
     const ring = (Rr, y) => { const a = []; for (let d = 0; d <= 360; d += 3) { const r = d * D2R; a.push([Rr * Math.sin(r), y, Rr * Math.cos(r)]); } return a; };
-    WORLD.push({ p: ring(20, 0), c: '#5a4a3e', w: 1.5 }, { p: ring(20, -3), c: '#3d332b', w: 1 }, { p: ring(20, 7), c: '#3d332b', w: 1 });
-    WORLD.push({ p: ring(7, -3), c: '#2e2620', w: 1 }, { p: ring(13, -3), c: '#2e2620', w: 1 });
+    WORLD.push({ p: ring(20, 0), c: '#7e6b47', w: 1.5 }, { p: ring(20, -3), c: '#3a352b', w: 1 }, { p: ring(20, 7), c: '#3a352b', w: 1 });
+    WORLD.push({ p: ring(7, -3), c: '#2a2822', w: 1 }, { p: ring(13, -3), c: '#2a2822', w: 1 });
     for (let d = 0; d < 360; d += 15) {
       const r = d * D2R, x = 20 * Math.sin(r), z = 20 * Math.cos(r), pts = [];
       for (let y = -3; y <= 7; y++) pts.push([x, y, z]);
-      WORLD.push({ p: pts, c: d % 90 ? '#352c25' : '#6b584a', w: d % 90 ? 1 : 2 });
+      WORLD.push({ p: pts, c: d % 90 ? '#302d26' : '#bca47766', w: d % 90 ? 1 : 2 });
     }
   }
 
@@ -242,14 +243,14 @@ window.E = (() => {
 
   /* ---------- render ---------- */
   function poly(pts) { ctx.beginPath(); let pen = false; for (const p of pts) { const s = proj(p); if (!s) { pen = false; continue; } if (pen) ctx.lineTo(s[0], s[1]); else { ctx.moveTo(s[0], s[1]); pen = true; } } ctx.stroke(); }
-  function text(str, y, size, col) { ctx.fillStyle = col; ctx.font = `500 ${size * dpr}px Rubik, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillText(str, W2, y); }
+  function text(str, y, size, col, caps) { ctx.fillStyle = col; ctx.font = `${caps ? 700 : 500} ${size * dpr}px ${caps ? HEAD : '"Segoe UI", system-ui, sans-serif'}`; ctx.textAlign = 'center'; if ('letterSpacing' in ctx) ctx.letterSpacing = caps ? `${0.06 * size * dpr}px` : '0px'; ctx.shadowColor = '#000'; ctx.shadowBlur = 14 * dpr; ctx.fillText(caps ? String(str).toUpperCase() : str, W2, y); ctx.shadowBlur = 0; if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'; }
 
   function draw(t) {
     const W = cv.width, H = cv.height; if (!W || !H) return;
     W2 = W / 2; H2 = H / 2; F = W2 / Math.tan(S.fov / 2 * D2R); basis();
-    ctx.fillStyle = '#16120f'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#111413'; ctx.fillRect(0, 0, W, H);
     const hz = proj([B.f[0] * 50, 0, B.f[2] * 50 + 0.0001]);
-    if (hz) { ctx.fillStyle = '#1d1814'; ctx.fillRect(0, hz[1], W, H - hz[1]); }
+    if (hz) { ctx.fillStyle = '#161817'; ctx.fillRect(0, hz[1], W, H - hz[1]); }
     for (const s of WORLD) { ctx.strokeStyle = s.c; ctx.lineWidth = s.w * dpr; poly(s.p); }
     if (R && !wait) {
       for (const tg of R.targets) {
@@ -259,22 +260,23 @@ window.E = (() => {
           ctx.globalAlpha = R.pre > 0 ? 0.35 : 1;
           ctx.fillStyle = S.tc; ctx.beginPath(); ctx.arc(s[0], s[1], rr, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc(s[0] - rr * 0.3, s[1] - rr * 0.3, rr * 0.28, 0, Math.PI * 2); ctx.fill();
-          if (tg.hp < 1) { ctx.strokeStyle = '#efe6da'; ctx.lineWidth = 3 * dpr; ctx.beginPath(); ctx.arc(s[0], s[1], rr + 6 * dpr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, tg.hp)); ctx.stroke(); }
+          if (tg.hp < 1) { ctx.strokeStyle = '#f0dca8'; ctx.lineWidth = 3 * dpr; ctx.beginPath(); ctx.arc(s[0], s[1], rr + 6 * dpr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, tg.hp)); ctx.stroke(); }
           ctx.globalAlpha = 1;
         } else if (R.targets.length <= 3) {
           const e = local(tg), a = Math.atan2(-e[1], e[0]), Rr = Math.min(W, H) / 2 - 28 * dpr, x = W2 + Math.cos(a) * Rr, y = H2 + Math.sin(a) * Rr;
           ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = S.tc; ctx.beginPath(); ctx.moveTo(12 * dpr, 0); ctx.lineTo(-8 * dpr, -9 * dpr); ctx.lineTo(-8 * dpr, 9 * dpr); ctx.fill(); ctx.restore();
         }
       }
-      if (R.pre > 0) text('Ready', H2 - 60 * dpr, 34, '#efe6da');
+      if (R.pre > 0) text('Ready', H2 - 60 * dpr, 40, '#f1e4c8', 1);
     }
     fx = fx.filter(f => t - f.c < 0.22);
-    for (const f of fx) { const s = proj(f.d.map(v => v * DIST)); if (!s) continue; const k = (t - f.c) / 0.22; ctx.strokeStyle = `rgba(255,107,87,${1 - k})`; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(s[0], s[1], f.r * F / s[2] * (1 + k * 1.5), 0, Math.PI * 2); ctx.stroke(); }
+    for (const f of fx) { const s = proj(f.d.map(v => v * DIST)); if (!s) continue; const k = (t - f.c) / 0.22; ctx.strokeStyle = `rgba(240,220,168,${1 - k})`; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(s[0], s[1], f.r * F / s[2] * (1 + k * 1.5), 0, Math.PI * 2); ctx.stroke(); }
     if (wait) {
-      ctx.fillStyle = 'rgba(14,11,9,.55)'; ctx.fillRect(0, 0, W, H);
-      text(wait.title, H2 - 70 * dpr, 34, '#efe6da');
-      if (wait.sub) text(wait.sub, H2 - 34 * dpr, 17, '#a8998a');
-      text('Click to start', H2 + 70 * dpr, 17, '#8fbf9a');
+      ctx.fillStyle = 'rgba(15,18,17,.62)'; ctx.fillRect(0, 0, W, H);
+      text(wait.title, H2 - 76 * dpr, 40, '#f1e4c8', 1);
+      ctx.strokeStyle = '#bca477'; ctx.lineWidth = dpr; ctx.beginPath(); ctx.moveTo(W2 - 115 * dpr, H2 - 58 * dpr); ctx.lineTo(W2 + 115 * dpr, H2 - 58 * dpr); ctx.moveTo(W2 - 115 * dpr, H2 - 54 * dpr); ctx.lineTo(W2 + 115 * dpr, H2 - 54 * dpr); ctx.stroke();
+      if (wait.sub) text(wait.sub, H2 - 26 * dpr, 17, '#b8b2a5');
+      text('Click to start', H2 + 70 * dpr, 18, '#8fd694', 1);
     }
     drawXhair();
   }

@@ -12,3 +12,4 @@ Format: date · decision · why · evidence class.
 - 2026-12-29 · Skill arcs with baseline → practice → next-day transfer test · Rung mastery rules (transfer, delayed retrieval) · method
 - 2026-12-29 · Flag cm/360 outside 20–80 · NVIDIA optimal range · REPORTED (n=13)
 - 2026-12-29 · No focus-of-attention cue framing (internal vs external) · no benefit found in Aim Lab study · REPORTED
+- 2026-12-29 · Restyle to the Deadlock companion / practice app theme: brass double lines, cream text, condensed caps heads, worn-paper menu tab (paperStrip copied from deadlock/trainer/app/paper.js), green go buttons, quiz-style self-check · owner asked · method

@@ -4,7 +4,7 @@ Browser aim trainer + sensitivity finder + coach. Goal: make players independent
 
 - Owner: bt 7274
 - Live app: Claude artifact "Aim Coach" (source mirrored in [`app/`](app/))
-- Status: v3 (skill arcs, assistance ladder, click-timing metrics)
+- Status: v3.1 (skill arcs, assistance ladder, click-timing metrics; Deadlock theme)
 - Last evidence check: 2026-12-29
 
 ## What we're making, for whom
@@ -44,7 +44,7 @@ See [`research/what-makes-good-aim.md`](research/what-makes-good-aim.md). Every 
 | [`design/metrics.md`](design/metrics.md) | Every metric: definition, formula, why it exists |
 | [`CHALLENGE.md`](CHALLENGE.md) | Weakest assumptions and risks (tenth-seat review) |
 | [`DECISIONS.md`](DECISIONS.md) | Decision log |
-| [`app/`](app/) | App source (index.html, engine.js, app.js) |
+| [`app/`](app/) | App source (index.html, paper.js, engine.js, app.js) |
 
 ## Next useful work
 

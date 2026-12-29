@@ -4,102 +4,138 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aim Coach</title>
-<meta name="claude:search" content="An aim trainer and sensitivity finder in the browser with ten 3D scenarios such as gridshot, flicking, microshots, tracking and reaction tests. It measures click timing, overshoot, start direction, corrections, reaction and tracking lag, then teaches one skill at a time with a baseline, adaptive help and a next-day transfer test. An AI coach turns the data into a plan. Dark warm interface with coral targets, similar to Aim Lab or KovaaK's.">
+<meta name="claude:search" content="An aim trainer and sensitivity finder in the browser with ten 3D scenarios such as gridshot, flicking, microshots, tracking and reaction tests. It measures click timing, overshoot, start direction, corrections, reaction and tracking lag, then teaches one skill at a time with a baseline, adaptive help and a next-day transfer test. An AI coach turns the data into a plan. Dark brass-and-cream game interface with condensed caps titles, worn-paper menu tabs and orange targets.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1b1714;--panel:#262019;--field:#1f1a16;--line:#3d332b;--ink:#efe6da;--dim:#a8998a;--acc:#ff6b57;--ok:#8fbf9a;--warn:#e6b35a}
+/* Theme from the Deadlock companion / practice app: dark ground, cream text, brass double lines, condensed caps heads, worn-paper picks, green go button. */
+:root{color-scheme:dark;--bg:#111413;--surface:#1a1c1a;--surface2:#2b2926;--field:#141817;--line:#49463e;--ink:#e9dfcb;--cream:#f1e4c8;--dim:#b8b2a5;--gold:#bca477;--gold2:#7e6b47;--bright:#f0dca8;--green:#8fd694;--orange:#f0a35c;--paper:#e5dbc4;--paper-ink:#24231f;
+--head:Bahnschrift,"Bahnschrift SemiCondensed","Avenir Next Condensed","DIN Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;--body:"Segoe UI",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden}
-h1,h2,h3{line-height:1.1;margin:0;font-weight:700}
-button{min-height:44px;padding:0 18px;border-radius:10px;border:0;font:500 16px Rubik,system-ui,sans-serif;background:var(--acc);color:#1b1714;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);overflow:hidden}
+h1,h2,h3{margin:0;line-height:1.1}
+button{min-height:44px;padding:0 18px;border-radius:3px;font:600 16px var(--head);font-stretch:87%;letter-spacing:.03em;cursor:pointer;color:#1b2418;border:1px solid #d9f3d4;background:linear-gradient(#a4e3a6,#7cc582);box-shadow:inset 0 0 0 2px #7cc582,inset 0 0 0 3px #1b241855,0 4px 14px #0007;position:relative;overflow:hidden;transition:filter .12s,transform .08s}
+button:hover{filter:brightness(1.1)}button:active{transform:scale(.99)}
+button:after{content:"";position:absolute;top:0;bottom:0;width:70px;left:-120px;background:linear-gradient(90deg,transparent,#fff8,transparent);transform:skewX(-20deg);pointer-events:none}
+button:hover:after{left:110%;transition:left .7s}
+button.ghost{color:var(--ink);background:#1a1c1ad0;border:1px solid var(--gold2);box-shadow:none}
+button.ghost:hover{filter:none;border-color:var(--bright);background:#35342f}
+button.ghost:after{display:none}
 button.sm{min-height:36px;padding:0 12px;font-size:14px}
-button:disabled{opacity:.5;cursor:default}
-input,select,textarea{font:16px Rubik,system-ui,sans-serif;min-height:44px;padding:0 10px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:100%}
-textarea{padding:10px;resize:vertical}
-:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default;filter:none}
+input,select,textarea{font:16px var(--body);min-height:44px;padding:0 10px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:3px;width:100%}
+input[type=color]{padding:4px}
+:focus-visible{outline:2px solid var(--bright);outline-offset:2px}
+::-webkit-scrollbar{width:14px}::-webkit-scrollbar-corner{background:none}
+::-webkit-scrollbar-track{margin:4px 0;background:linear-gradient(90deg,transparent 5px,#7e6b4790 5px 6px,transparent 6px 8px,#7e6b4790 8px 9px,transparent 9px)}
+::-webkit-scrollbar-thumb{border:solid transparent;border-width:0 3px;background:#8d7a50 padding-box;border-radius:5px;min-height:44px}
+::-webkit-scrollbar-thumb:hover{background-color:#d0b581}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{display:flex;align-items:center;gap:10px;padding:0 14px;height:56px;border-bottom:1px solid var(--line);background:var(--bg)}
-header h1{font-size:22px;white-space:nowrap}
-.tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
-.tabs button{background:transparent;color:var(--dim);min-height:36px;padding:0 12px;font-size:15px;flex:none}
-.tabs button[aria-current=true]{background:var(--panel);color:var(--ink)}
-.chip{font-size:13px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
-.chip.on{color:var(--ok);border-color:var(--ok)}
-#gear{min-height:36px;width:36px;padding:0;background:transparent;color:var(--ink);border:1px solid var(--line);font-size:18px}
-@media(max-width:700px){#sync{display:none}header h1{font-size:18px}}
+#top{display:flex;align-items:center;gap:12px;padding:0 14px 0 18px;height:48px;background:linear-gradient(#0f1211,#0f1211e0);border-bottom:1px solid var(--gold2);box-shadow:0 1px 0 #12151480,0 2px 0 #7e6b4740}
+#top .brand{color:#d0b581;font:700 15px var(--head);letter-spacing:.16em;white-space:nowrap}
+#top .lines{flex:1;height:4px;border:solid var(--gold2);border-width:1px 0}
+.chip{font:600 12px var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:3px;padding:3px 9px;white-space:nowrap}
+.chip.on{color:var(--green);border-color:#5d8a60}
+#gear{min-height:34px;width:38px;padding:0;font-size:18px}
+@media(max-width:700px){#sync{display:none}}
 </style>
-<header>
-  <h1>Aim Coach</h1>
-  <nav class="tabs" id="tabs"></nav>
+<header id="top">
+  <span class="brand">AIM COACH</span><span class="lines"></span>
   <span class="chip" id="sync">Local</span>
-  <button id="gear" aria-label="Settings">⚙</button>
+  <button class="ghost" id="gear" aria-label="Settings">⚙</button>
   <claude-share></claude-share>
 </header>
 
 <style>
-#stage{position:relative;height:calc(100dvh - 56px);background:#16120f}
+#stage{position:relative;height:calc(100dvh - 48px);background:#111413}
+#stage:before,#stage:after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--gold);z-index:4;pointer-events:none;bottom:8px}
+#stage:before{left:8px;border-width:0 0 2px 2px}#stage:after{right:8px;border-width:0 2px 2px 0}
 #cv{display:block;width:100%;height:100%;cursor:crosshair}
-#hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;width:min(420px,86%)}
-#hud[hidden]{display:none}
-#hudT{font-weight:500;font-size:15px;background:rgb(27 23 20/.8);padding:4px 14px;border-radius:99px;white-space:nowrap}
-#bar{width:100%;height:6px;background:rgb(255 255 255/.1);border-radius:3px;overflow:hidden}
-#barF{height:100%;width:0;background:var(--acc)}
-#views{position:absolute;inset:0;overflow-y:auto;background:rgb(22 18 15/.82)}
-body.playing #views{display:none}
-.view{max-width:1180px;margin:0 auto;padding:22px 16px 60px;display:grid;gap:18px}
-.view[hidden]{display:none}
-.view>h2{font-size:36px}
-.lead{color:var(--dim);margin:0;max-width:70ch}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start}
-.panel h3{font-size:20px}
+#hud{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:grid;gap:7px;justify-items:center;pointer-events:none;width:min(440px,86%);z-index:3}
+#hudT{font:600 16px var(--head);font-stretch:87%;letter-spacing:.06em;text-transform:uppercase;color:var(--cream);background:#0f1211d0;border:1px solid var(--gold2);padding:5px 16px;border-radius:3px;white-space:nowrap}
+#bar{width:100%;height:5px;border:solid var(--gold2);border-width:1px 0;background:#0f121199}
+#barF{height:100%;width:0;background:var(--orange)}
+#shade{position:absolute;left:0;top:0;bottom:0;width:236px;background:linear-gradient(90deg,#0f1211f7,#0f1211ea);border-right:1px solid #7e6b4755;z-index:1}
+#nav{position:absolute;left:0;top:0;bottom:0;width:236px;padding:22px 12px 20px 22px;display:flex;flex-direction:column;gap:3px;z-index:2}
+#nav h2{display:flex;align-items:center;gap:8px;font:700 12px var(--head);letter-spacing:.1em;color:var(--gold);padding:0 2px 8px}
+#nav h2:before,#nav h2:after{content:"";height:4px;border:solid var(--gold2);border-width:1px 0;width:9px}#nav h2:after{flex:1}
+#tabs{display:contents}
+.item{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;height:38px;padding:0 12px;font:600 18px var(--head);font-stretch:87%;letter-spacing:.03em;text-transform:uppercase;color:#cfc6b3;border-radius:3px;cursor:pointer;white-space:nowrap;position:relative;isolation:isolate;transition:background .12s,transform .15s}
+.item:after{display:none}
+.item:hover{background:#e5dbc41c;transform:translateX(3px)}
+.item:focus-visible{outline:2px solid var(--bright);outline-offset:2px}
+.item.on{background:none;color:var(--paper-ink);transform:rotate(var(--tilt,-1.2deg))}
+.paper{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none;shape-rendering:geometricPrecision}
+.paper .far{fill:#0003;transform:translate(1px,5px)}.paper .near{fill:#0006;transform:translate(0,2px)}.paper .edge{fill:#a8956c}.paper .face{fill:var(--paper)}.paper .marks{fill:none;stroke:#a8956c;stroke-width:.65;opacity:.45;stroke-linecap:round}
+#views{position:absolute;inset:0 0 0 236px;overflow-y:auto;background:linear-gradient(90deg,#0f1211f0 0,#0f1211e0 55%,#0f1211c8),repeating-radial-gradient(circle at 85% 35%,transparent 0 98px,#ffffff07 99px 100px)}
+body.playing #views,body.playing #nav,body.playing #shade{display:none}
+@media(max-width:899px){
+  #shade{display:none}
+  #nav{right:0;bottom:auto;width:auto;flex-direction:row;flex-wrap:wrap;gap:4px 6px;padding:10px 12px 12px;background:#0f1211f5;border-bottom:1px solid var(--gold2)}
+  #nav h2{display:none}
+  .item{width:auto;height:34px;font-size:15px;padding:0 10px}.item:hover{transform:translateY(-2px)}
+  #views{inset:var(--navh,58px) 0 0 0}
+  #stage:before,#stage:after{display:none}
+}
+.view{max-width:1180px;margin:0 auto;padding:24px 22px 64px;display:grid;gap:18px}
+.title .tag{color:var(--gold);font:700 13px var(--head);letter-spacing:.14em;text-transform:uppercase}
+.title h1{text-transform:uppercase;font:700 clamp(34px,5vw,56px)/1.05 var(--head);font-stretch:87%;letter-spacing:.02em;color:var(--cream);text-shadow:0 3px 18px #000;margin-top:4px}
+.title hr{width:230px;height:4px;border:solid var(--gold);border-width:1px 0;margin:12px 0 10px}
+.lead{color:var(--dim);margin:0;max-width:72ch;font-size:17px}
+.panel{background:#1a1c1ad9;border:1px solid var(--line);border-radius:3px;padding:18px;display:grid;gap:12px;align-content:start}
+.panel>h3,.head{display:flex;align-items:center;gap:8px;font:700 14px var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.panel>h3:after{content:"";flex:1;height:4px;border:solid var(--gold2);border-width:1px 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.muted{color:var(--dim);font-size:14px}
+.muted{color:var(--dim);font-size:15px}
 .small{font-size:13px;color:var(--dim)}
-.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.stat div{background:var(--field);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-size:26px;line-height:1.15}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px}
+.stat div{background:#2b2926e6;border:1px solid var(--line);border-radius:3px;padding:10px 12px}
+.stat b{display:block;font:700 26px/1.15 var(--head);font-stretch:87%;color:var(--cream)}
 .stat span{font-size:13px;color:var(--dim)}
-.list{display:grid;gap:6px}
-.li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.li:first-child{border-top:0}
-.li .muted{white-space:nowrap}
+.list{display:grid;gap:4px}
+.li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;background:#141817d9;border-radius:3px;font-size:15px}
+.li .muted{white-space:nowrap;font-size:14px}
 </style>
 <main id="stage">
   <canvas id="cv"></canvas>
   <div id="hud" hidden><div id="hudT"></div><div id="bar"><div id="barF"></div></div></div>
+  <div id="shade" aria-hidden="true"></div>
+  <nav id="nav" aria-label="Sections"><h2>MENU</h2><div id="tabs"></div></nav>
 
   <div id="views">
     <section class="view" id="v-home">
       <style>
       .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-      @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
-      .radarBox{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:12px;align-items:center}
+      @media(max-width:1100px){.hero{grid-template-columns:minmax(0,1fr)}}
+      .radarBox{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:center}
       @media(max-width:520px){.radarBox{grid-template-columns:minmax(0,1fr)}}
-      .overall b{font-size:52px;line-height:1;color:var(--acc);display:block}
-      .dimList{display:grid;gap:6px;font-size:14px}
-      .dimList div{display:flex;justify-content:space-between;gap:8px}
-      .plan{display:grid;gap:8px}
-      .pi{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--field);border-radius:10px;padding:10px 12px}
-      .pi .n{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px}
+      .overall>b{font:700 58px/1 var(--head);font-stretch:87%;color:var(--orange);display:block}
+      .dimList{display:grid;gap:5px;font-size:14px;margin-top:8px}
+      .dimList div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #49463e80;padding-bottom:3px}
+      .dimList b{font-family:var(--head)}
+      .plan{display:grid;gap:6px}
+      .pi{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;background:#2b2926e6;border:1px solid var(--line);border-radius:3px;padding:9px 12px}
+      .pi .n{width:30px;height:30px;border:1px solid var(--gold2);border-radius:3px;display:grid;place-items:center;font:700 15px var(--head);color:var(--gold)}
+      .pi b{font:600 17px var(--head);font-stretch:87%;text-transform:uppercase;letter-spacing:.02em}
       .pi .cue{font-size:13px;color:var(--dim)}
-      .focus{border-color:var(--acc)}
-      .focus h3{font-size:30px}
+      .focus{border-color:var(--gold2);box-shadow:inset 0 0 0 3px #161918,inset 0 0 0 4px #7e6b4780}
+      .focus>h3{display:block;font:700 clamp(30px,3.4vw,42px)/1.05 var(--head);font-stretch:87%;letter-spacing:.02em;text-transform:uppercase;color:var(--cream)}.focus>h3:after{display:none}
       .act{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--dim)}
-      .act b{color:var(--ink);font-weight:500}
+      .act b{color:var(--ink);font-family:var(--head)}
       </style>
+      <header class="title"><div class="tag">Today</div><h1>Aim Coach</h1><hr><p class="lead">One skill at a time, measured honestly.</p></header>
       <div class="hero">
         <div class="panel focus" id="focusPanel"></div>
         <div class="panel">
           <h3>Skill profile</h3>
           <div class="radarBox"><svg id="radar" viewBox="0 0 300 300" role="img" aria-label="Skill radar"></svg>
-            <div class="overall"><span class="muted">Overall</span><b id="overall">–</b><div class="dimList" id="dimList"></div></div></div>
+            <div class="overall"><span class="small">OVERALL</span><b id="overall">–</b><div class="dimList" id="dimList"></div></div></div>
           <p class="small" id="profNote"></p>
         </div>
       </div>
@@ -117,26 +153,25 @@ body.playing #views{display:none}
     <section class="view" id="v-skills" hidden>
       <style>
       .arcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));grid-auto-rows:1fr;gap:12px}
-      .arc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:8px;min-height:300px}
-      .arc.on{border-color:var(--acc)}
-      .arc h3{font-size:21px}
+      .arc{background:#1a1c1ad9;border:1px solid var(--line);border-radius:3px;padding:16px;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:8px;min-height:300px}
+      .arc.on{border-color:var(--gold);box-shadow:inset 0 0 0 3px #161918,inset 0 0 0 4px #7e6b4780}
+      .arc h3{font:700 24px var(--head);font-stretch:87%;text-transform:uppercase;letter-spacing:.02em;color:var(--cream)}
       .arc p{margin:0;font-size:14px;color:var(--dim)}
-      .st{font-size:12px;border-radius:99px;padding:2px 10px;justify-self:start;border:1px solid var(--line);color:var(--dim)}
-      .st.practice{color:var(--warn);border-color:var(--warn)}.st.transfer{color:var(--acc);border-color:var(--acc)}.st.done{color:var(--ok);border-color:var(--ok)}
+      .st{font:600 12px var(--head);letter-spacing:.08em;text-transform:uppercase;border-radius:3px;padding:2px 9px;justify-self:start;border:1px solid var(--line);color:var(--dim)}
+      .st.practice{color:var(--orange);border-color:#9a6a3e}.st.transfer{color:var(--bright);border-color:var(--gold)}.st.done{color:var(--green);border-color:#5d8a60}
       .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-      .nums div{background:var(--field);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--dim)}
-      .nums b{display:block;font-size:18px;color:var(--ink)}
-      .pips{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--dim)}
-      .pips i{width:14px;height:8px;border-radius:2px;background:var(--line)}
-      .pips i.f{background:var(--warn)}
-      .ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:13px;color:var(--dim)}
-      .ladder div{background:var(--field);border-radius:8px;padding:8px 10px}
-      .ladder b{color:var(--ink);display:block}
+      .nums div{background:#2b2926e6;border:1px solid var(--line);border-radius:3px;padding:6px 8px;font-size:12px;color:var(--dim)}
+      .nums b{display:block;font:700 20px var(--head);color:var(--cream)}
+      .pips{display:flex;gap:4px;align-items:center;font:600 12px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+      .pips i{width:16px;height:7px;border:1px solid var(--gold2);border-radius:1px}
+      .pips i.f{background:var(--gold)}
+      .ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;font-size:13px;color:var(--dim)}
+      .ladder div{background:#2b2926e6;border:1px solid var(--line);border-radius:3px;padding:8px 10px}
+      .ladder b{color:var(--cream);display:block;font:600 15px var(--head);text-transform:uppercase}
       </style>
-      <h2>Skills</h2>
-      <p class="lead">Work one skill at a time. Each arc runs a cold baseline, guided practice that adapts how much help you get, then a transfer test on an unseen variant on a later day. Passing the transfer test is what counts, not runs played.</p>
+      <header class="title"><div class="tag">Rung method</div><h1>Skills</h1><hr><p class="lead">Each arc runs a cold baseline, guided practice that adapts how much help you get, then a transfer test on an unseen variant on a later day. Passing the transfer test is what counts, not runs played.</p></header>
       <div class="arcs" id="arcs"></div>
-      <details class="panel"><summary><b>How the help levels work</b></summary>
+      <details class="panel"><summary>How the help levels work</summary>
         <p class="muted">Help rises when you stall and drops when you improve. The aim is for you to need none.</p>
         <div class="ladder" id="ladder"></div>
       </details>
@@ -144,33 +179,34 @@ body.playing #views{display:none}
 
     <section class="view" id="v-train" hidden>
       <style>
-      .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px}
-      .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;height:228px}
-      .card h3{font-size:20px}
-      .tag{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 8px;justify-self:start}
+      .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:10px}
+      .card{background:#2b2926e6;border:1px solid var(--line);border-radius:3px;padding:16px;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;height:232px;transition:border-color .12s,transform .12s,background .12s}
+      .card:hover{background:#3f3c36;border-color:var(--gold);transform:translateY(-3px)}
+      .card h3{font:700 23px var(--head);font-stretch:87%;text-transform:uppercase;letter-spacing:.02em;color:var(--cream)}
+      .tag{font:600 12px var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);justify-self:start}
       .card p{margin:0;font-size:14px;color:var(--dim)}
       .card .foot{display:flex;justify-content:space-between;align-items:end;gap:8px}
       .card .pb{font-size:13px;color:var(--dim)}
-      .card .pb b{font-size:18px;color:var(--ink);display:block}
+      .card .pb b{font:700 22px var(--head);color:#d0b581;display:block}
+      .toggle{display:flex;align-items:center;gap:10px;font:600 16px var(--head);text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
+      .toggle input{width:20px;min-height:20px;accent-color:var(--green)}
       </style>
-      <h2>Train</h2>
+      <header class="title"><div class="tag">Free play</div><h1>Train</h1><hr></header>
       <div class="row">
-        <label class="row" style="gap:8px"><input type="checkbox" id="adaptive" style="width:20px;min-height:20px"> Adaptive difficulty</label>
-        <span class="small">Targets shrink or speed up as you improve, so every run stays at about 80% success. Turn off for comparable scores.</span>
+        <label class="toggle"><input type="checkbox" id="adaptive"> Adaptive difficulty</label>
+        <span class="small">Targets shrink or speed up as you improve, so every run stays near 80% success. Turn off for comparable scores.</span>
       </div>
       <div class="cards" id="cards"></div>
     </section>
 
     <section class="view" id="v-assess" hidden>
-      <h2>Assessment</h2>
-      <p class="lead">Seven short drills at fixed difficulty, about four minutes. Measures flicking, precision, tracking, reactivity, switching and control, then updates your profile. Do it once a week to see real progress.</p>
+      <header class="title"><div class="tag">Benchmark</div><h1>Assessment</h1><hr><p class="lead">Seven short drills at fixed difficulty, about four minutes. Measures flicking, precision, tracking, reactivity, switching and control, then updates your profile. Do it once a week to see real progress.</p></header>
       <div class="row"><button id="assessGo">Start assessment</button></div>
       <div class="cols" id="assessOut"></div>
     </section>
 
     <section class="view" id="v-sens" hidden>
-      <h2>Sensitivity finder</h2>
-      <p class="lead">Five blind tests around your current sens. Each runs flicks, micro-adjusts and reactive tracking. The pick blends your score peak with the point where your flicks stop overshooting.</p>
+      <header class="title"><div class="tag">Blind test</div><h1>Sensitivity</h1><hr><p class="lead">Five blind tests around your current sens. Each runs flicks, micro-adjusts and reactive tracking. The pick blends your score peak with the point where your flicks stop overshooting.</p></header>
       <div class="panel">
         <div class="row">
           <label style="flex:1 1 200px">Range<select id="sRange"><option value="wide">Wide (0.6× to 1.67×)</option><option value="narrow">Narrow (0.8× to 1.25×)</option></select></label>
@@ -184,21 +220,22 @@ body.playing #views{display:none}
     <section class="view" id="v-progress" hidden>
       <style>
       .chart{width:100%;height:220px;display:block}
-      .bars{display:grid;gap:8px}
-      .br{display:grid;grid-template-columns:90px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:14px}
-      .bt{height:22px;background:var(--field);border-radius:5px;overflow:hidden}
-      .bf{height:100%;background:#5a4a3e}
-      .bf.hot{background:var(--acc)}
+      .bars{display:grid;gap:6px}
+      .br{display:grid;grid-template-columns:96px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:14px}
+      .br b{font-family:var(--head)}
+      .bt{height:20px;border:1px solid var(--line);border-radius:2px;background:#141817;overflow:hidden}
+      .bf{height:100%;background:#7e6b47}
+      .bf.hot{background:var(--orange)}
       table{width:100%;border-collapse:collapse;font-size:14px}
-      th,td{text-align:left;padding:7px 6px;border-top:1px solid var(--line)}
-      th{color:var(--dim);font-weight:400}
+      th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line)}
+      th{color:var(--gold);font:600 12px var(--head);letter-spacing:.08em;text-transform:uppercase}
       td.num,th.num{text-align:right}
       .scroll{overflow-x:auto}
       </style>
-      <h2>Progress</h2>
+      <header class="title"><div class="tag">Your data</div><h1>Progress</h1><hr></header>
       <div class="cols">
-        <div class="panel"><div class="row" style="justify-content:space-between"><h3>Score over time</h3><select id="pScn" style="width:auto"></select></div><svg class="chart" id="pLine"></svg><p class="small" id="pLineNote"></p></div>
-        <div class="panel"><h3>Fitts' law: how your speed scales with difficulty</h3><svg class="chart" id="pFitts"></svg><p class="small" id="pFittsNote"></p></div>
+        <div class="panel"><div class="row" style="justify-content:space-between"><span class="head">Score over time</span><select id="pScn" style="width:auto"></select></div><svg class="chart" id="pLine"></svg><p class="small" id="pLineNote"></p></div>
+        <div class="panel"><h3>Fitts' law: speed vs difficulty</h3><svg class="chart" id="pFitts"></svg><p class="small" id="pFittsNote"></p></div>
       </div>
       <div class="cols">
         <div class="panel"><h3>Flicks by direction</h3><div class="bars" id="pDir"></div><p class="small">Bar = average time to hit. Right column = overshoot (+) or undershoot (−).</p></div>
@@ -209,18 +246,17 @@ body.playing #views{display:none}
 
     <section class="view" id="v-coach" hidden>
       <style>
-      .diag{display:grid;gap:10px}
-      .dg{background:var(--field);border-radius:12px;padding:12px 14px;display:grid;gap:4px;border-left:3px solid var(--acc)}
+      .diag{display:grid;gap:8px}
+      .dg{background:#2b2926e6;border-radius:3px;padding:12px 14px;display:grid;gap:4px;border-left:4px solid var(--orange)}
       .dg b{font-size:16px}
       .dg .ev{font-size:13px;color:var(--dim)}
-      .dg .fx{font-size:14px;color:var(--ok)}
-      .chat{display:grid;gap:10px}
-      .msg{background:var(--field);border-radius:12px;padding:10px 14px;white-space:pre-wrap;font-size:15px}
-      .msg.me{background:#3a2c24;justify-self:end;max-width:85%}
-      #coachHead{font-size:28px}
+      .dg .fx{font-size:14px;color:var(--green)}
+      .chat{display:grid;gap:8px}
+      .msg{background:#2b2926e6;border:1px solid var(--line);border-radius:3px;padding:10px 14px;white-space:pre-wrap;font-size:15px}
+      .msg.me{background:#2f4a33e0;border-color:#5d8a60;justify-self:end;max-width:85%}
+      #coachHead{font:700 30px/1.2 Georgia,serif;color:var(--cream)}
       </style>
-      <h2>AI coach</h2>
-      <p class="lead" id="coachLead">Claude reads your telemetry (overshoot, corrections, reaction times, tracking lag, Fitts throughput, sens tests) and writes a diagnosis and a plan you can run with one click. It uses your own Claude usage.</p>
+      <header class="title"><div class="tag">Analysis</div><h1>AI coach</h1><hr><p class="lead" id="coachLead">Claude reads your telemetry (click timing, overshoot, corrections, reaction, tracking lag, Fitts throughput, sens tests) and writes a diagnosis and a plan you can run with one click. It uses your own Claude usage.</p></header>
       <div class="row"><button id="coachGo">Analyze my aim</button><button class="ghost" id="coachAgain" hidden>Regenerate</button><span class="muted" id="coachStatus"></span></div>
       <div class="cols" id="coachOut"></div>
       <div class="panel" id="chatBox" hidden>
@@ -232,26 +268,33 @@ body.playing #views{display:none}
   </div>
 
   <style>
-  .modal{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgb(14 11 9/.65);overflow:auto;z-index:5}
-  .modal[hidden]{display:none}
-  .mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(560px,100%);display:grid;gap:14px;max-height:100%;overflow:auto}
-  .mcard.wide{width:min(820px,100%)}
-  .mcard h2{font-size:30px}
+  .modal{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#0f1211d6;overflow:auto;z-index:6}
+  .mcard{background:#161918f2;border:1px solid var(--gold2);box-shadow:inset 0 0 0 4px #161918,inset 0 0 0 5px #7e6b4780,0 20px 60px #000c;border-radius:2px;padding:28px 30px;width:min(580px,100%);display:grid;gap:14px;max-height:100%;overflow:auto}
+  .mcard.wide{width:min(840px,100%)}
+  .mcard h2{font:700 34px/1.15 Georgia,serif;color:var(--cream)}
+  .mcard h2 .muted{font-family:var(--body)}
   .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   @media(max-width:460px){.grid2{grid-template-columns:minmax(0,1fr)}}
-  label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
-  label[hidden]{display:none}
-  .ins{display:grid;gap:8px}
-  .ins div{background:var(--field);border-left:3px solid var(--ok);padding:8px 12px;border-radius:6px;font-size:15px}
-  .ins div.bad{border-color:var(--acc)}
-  .big{font-size:56px;font-weight:700;line-height:1;color:var(--acc)}
-  details summary{cursor:pointer;min-height:32px;list-style:revert}
-  .trace{width:100%;max-width:420px;height:auto;background:var(--field);border-radius:10px}
-  .q{display:grid;gap:10px;background:var(--field);border-radius:12px;padding:14px}
-  .q .row button{flex:1 1 140px}
-  .cls{font-size:12px;color:var(--dim);text-transform:none;margin-right:6px;border:1px solid var(--line);border-radius:99px;padding:0 7px}
-  .primary{font-size:18px;background:var(--field);border-left:4px solid var(--acc);padding:12px 14px;border-radius:8px}
-  .pbBadge{background:var(--ok);color:#1b1714;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:500}
+  label{display:grid;gap:4px;font:600 13px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+  label.check{display:flex;align-items:center;gap:10px;font:15px var(--body);letter-spacing:0;text-transform:none;color:var(--ink)}
+  label.check input{width:20px;min-height:20px;accent-color:var(--green)}
+  .ins{display:grid;gap:6px}
+  .ins div{background:#2f4a33b0;border-left:4px solid var(--green);padding:9px 12px;border-radius:3px;font-size:15px}
+  .ins div.bad{background:#4a3a2bb0;border-color:var(--orange)}
+  .cls{font:600 11px var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--bright);margin-right:8px;border:1px solid #f0dca855;border-radius:2px;padding:1px 6px}
+  .primary{font-size:19px;color:#fff;background:#2f4a33e0;border-left:4px solid var(--green);padding:14px 18px;border-radius:3px}
+  .big{font:700 64px/1 var(--head);font-stretch:87%;color:var(--orange)}
+  .pbBadge{font:700 12px var(--head);letter-spacing:.08em;text-transform:uppercase;background:var(--paper);color:var(--paper-ink);border-radius:2px;padding:3px 10px;transform:rotate(-2deg);display:inline-block}
+  details summary{cursor:pointer;min-height:32px;font:600 14px var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+  .trace{width:100%;max-width:440px;height:auto;background:#141817;border:1px solid var(--line);border-radius:3px}
+  .question{display:grid;gap:12px;background:#1a1c1ae6;border:1px solid var(--line);border-radius:3px;padding:18px 20px}
+  .question b{font:700 26px/1.2 Georgia,serif;color:var(--cream)}
+  .question p{color:#d0b581;margin:0}
+  .things{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .thing{color:var(--ink);background:#2b2926e6;border:1px solid var(--line);box-shadow:none;min-height:64px;font-size:18px;text-transform:uppercase}
+  .thing:after{display:none}
+  .thing:hover:enabled{filter:none;background:#3f3c36;border-color:var(--gold);transform:translateY(-3px)}
+  .thing:disabled{opacity:.38}.thing.right{opacity:1;background:#2f4a33;border-color:var(--green)}.thing.wrong{opacity:.85;border-color:var(--orange)}
   </style>
   <div class="modal" id="pause" hidden><div class="mcard"><h2>Paused</h2><p class="muted">The current drill picks up after a short countdown.</p><div class="row"><button id="resume">Resume</button><button class="ghost" id="quit">Quit</button></div></div></div>
   <div class="modal" id="lesson" hidden><div class="mcard" id="lessonCard"></div></div>
@@ -269,9 +312,9 @@ body.playing #views{display:none}
         <label>Crosshair colour<input id="xc" type="color"></label>
         <label>Target colour<input id="tc" type="color"></label>
       </div>
-      <label class="row" style="gap:8px;color:var(--ink)"><input type="checkbox" id="snd" style="width:20px;min-height:20px"> Hit sounds</label>
-      <label class="row" style="gap:8px;color:var(--ink)"><input type="checkbox" id="hudLite" style="width:20px;min-height:20px"> Hide live accuracy during runs (less feedback helps retention as you improve)</label>
-      <label class="row" style="gap:8px;color:var(--ink)"><input type="checkbox" id="selfChk" style="width:20px;min-height:20px"> Ask me to predict my main error before showing results</label>
+      <label class="check"><input type="checkbox" id="snd"> Hit sounds</label>
+      <label class="check"><input type="checkbox" id="hudLite"> Hide live accuracy during runs (less feedback helps retention as you improve)</label>
+      <label class="check"><input type="checkbox" id="selfChk"> Ask me to predict my main error before showing results</label>
       <p class="muted" id="setRead"></p>
       <p class="small">Raw input: <span id="rawS">tested on first run</span>. If it's off, set Windows pointer speed to 6/11 and turn off Enhance pointer precision.</p>
       <div class="row"><button id="setDone">Done</button><button class="ghost sm" id="copyData">Copy my data</button><button class="ghost sm" id="resetData">Reset all data</button></div>
@@ -280,6 +323,7 @@ body.playing #views{display:none}
   </div>
 </main>
 
+<script src="paper.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
 </body>
