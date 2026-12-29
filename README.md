@@ -4,7 +4,7 @@ Browser aim trainer + sensitivity finder + coach. Goal: make players independent
 
 - Owner: bt 7274
 - Live app: Claude artifact "Aim Coach" (source mirrored in [`app/`](app/))
-- Status: v3.1 (skill arcs, assistance ladder, click-timing metrics; Deadlock theme)
+- Status: v5 — coach-led sessions (one habit at a time, Five-A stages, retention checks, sens lock)
 - Last evidence check: 2026-12-29
 
 ## What we're making, for whom

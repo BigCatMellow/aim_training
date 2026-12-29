@@ -77,12 +77,12 @@ Carson & Collins (2011), from elite golf: technique refinement goes through **An
 
 | Finding | Feature idea | Status |
 |---|---|---|
-| Changes that look temporary decay faster (§2) | Live sens tune: converge, then **lock in and stop drifting**. Keep "training drift" off by default; warn after repeated sens changes | proposed |
-| Five-A (§3) | **Rework mode** for one flaw (e.g. overshoot): Awareness (exaggerate over vs under on purpose, contrast drill), Adjustment (slow, explicit target), Re-automation (mixed scenarios, one whole-movement cue), Assurance (scored, time-pressured run) | proposed |
-| Old habit returns under pressure or fatigue (§1) | Track the flaw at session start, late session and in pressure runs separately; flag relapse instead of averaging it away | proposed |
-| Performance ≠ learning (§4) | Already: transfer test the next calendar day. Add: expected-dip notice during a rework | partly done |
-| Habit timeline, missed days (§5) | Same-cue warmup ritual; streaks that don't reset on one miss; progress shown in weeks | proposed |
-| Decay rates (§6) | Retention checks at 1 week and monthly; accuracy drills get top-ups first | proposed |
+| Changes that look temporary decay faster (§2) | Sens settled in early sessions, then **locked**; monthly re-check changes it only if >5% off | built v5 |
+| Five-A (§3) | **Rework mode** for one flaw (e.g. overshoot): Awareness (exaggerate over vs under on purpose, contrast drill), Adjustment (slow, explicit target), Re-automation (mixed scenarios, one whole-movement cue), Assurance (scored, time-pressured run) | built v5 |
+| Old habit returns under pressure or fatigue (§1) | Track the flaw at session start, late session and in pressure runs separately; flag relapse instead of averaging it away | built v5 (cold start, tired finish, pressure, retention checks) |
+| Performance ≠ learning (§4) | Automatic stage needs two different days; expected-dip notice while fixing | built v5 |
+| Habit timeline, missed days (§5) | Same session structure every time (warm-up/cold start first); streak counting unchanged | partly |
+| Decay rates (§6) | Cold retention checks at 7 and 30 days per fixed habit | built v5 |
 | Weak rules (§8) | Don't build coach advice on external-focus or choice effects | rule |
 
 ## Sources

@@ -21,3 +21,16 @@ Format: date · decision · why · evidence class.
 - Third-person camera offset not simulated (crosshair = eye ray). Known gap.
 - Live sens tune: staircase on flick data. Every 4 flicks ≥8°: overshoot >10% or >1.8 subs/flick → down; undershoot >12% or slow (s/bit >0.3, few subs) → up. Step 10% halving on reversal, min 1%. Stops at 5 reversals + step ≤1.5%, or 5 holds. Estimate = geomean of last 4 reversals. Thresholds are guesses; sim median within ~5% of true optimum. Optional slow drift during normal training (lockable).
 - Voice lines dropped from the build (not reviewed).
+
+## 2026-12-29 — Coach-led sessions (v5)
+- No mode picking. The coach builds every session and explains each block. Skill arcs and the separate assessment were folded into it.
+- One habit at a time through the Five-A stages (Feel it → Fix it → Automatic → Prove it → Holding). REPORTED basis: Carson & Collins 2011; Huang & Shadmehr 2009; Lally et al. 2010; Soderstrom & Bjork 2015. All pass thresholds ASSUMED.
+- Habit = rawInsights key repeated in ≥2 of the last 12 relevant runs; ranked by summed severity × importance weight (sliding through targets and corrections weighted highest, per Warburton 2023).
+- Feel it: two on-purpose runs (habit, then opposite). Advance when both are exaggerated enough, or after 2 sessions.
+- Fix it: targets 1.2× size / 0.85× speed (1.35 / 0.75 after stalling), full feedback. Advance when half the runs and the last run are in range.
+- Automatic: normal varied targets, one cue, feedback only when out of range, live HUD hidden. Advance after ≥75% in range on 2 different days.
+- Prove it: pressure runs (0.85× size, 1.15× speed), cold start, tired finish must all be in range. Pressure fail → back to Automatic.
+- Holding: cold checks at +7 and +30 days. Fail, or 2 of 3 later runs out of range (free play included) → queued, reopened straight at Automatic (savings).
+- Sens settled before any habit work, then locked; re-check at 30 days changes only if >5% off.
+- On-purpose and easier-target runs are excluded from scores, profile and detection.
+- Verified only with simulated sessions (14-session headless walk through every transition) and headless UI checks. Not yet checked with real hands.
