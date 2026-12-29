@@ -40,6 +40,7 @@ See [`research/what-makes-good-aim.md`](research/what-makes-good-aim.md). Every 
 | --- | --- |
 | [`research/what-makes-good-aim.md`](research/what-makes-good-aim.md) | Evidence on aim skill, practice and sensitivity |
 | [`research/borrowed-methods.md`](research/borrowed-methods.md) | What was taken from Rung Teaching, AI Design Bible, MAPSL and how it maps to features |
+| [`research/habits-consistency-retention.md`](research/habits-consistency-retention.md) | Changing old habits vs building new ones, consistency, retention and decay |
 | [`design/teaching-model.md`](design/teaching-model.md) | Skill arcs, assistance ladder, diagnosis classes, mastery rules |
 | [`design/metrics.md`](design/metrics.md) | Every metric: definition, formula, why it exists |
 | [`CHALLENGE.md`](CHALLENGE.md) | Weakest assumptions and risks (tenth-seat review) |
