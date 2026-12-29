@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aim Coach</title>
-<meta name="claude:search" content="An aim trainer and sensitivity finder in the browser with ten 3D scenarios such as gridshot, flicking, microshots, tracking and reaction tests. It measures click timing, overshoot, start direction, corrections, reaction and tracking lag, then teaches one skill at a time with a baseline, adaptive help and a next-day transfer test. An AI coach turns the data into a plan. Dark brass-and-cream game interface with condensed caps titles, worn-paper menu tabs and orange targets.">
+<title>Deadlock Aim Coach</title>
+<meta name="claude:search" content="An unofficial Deadlock aim trainer and sensitivity tuner in the browser. Pick a hero and shoot with their real gun stats at strafing, jumping and dashing heroes with head hitboxes, soul orbs and trooper lanes. It measures click timing, overshoot, start direction, corrections, reaction and tracking lag, then teaches one skill at a time with a baseline, adaptive help and a next-day transfer test. An AI coach turns the data into a plan. Dark brass-and-cream Deadlock-style interface with hero portraits, city backdrops, condensed caps titles and worn-paper menu tabs. Fan-made, not affiliated with Valve.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ input[type=color]{padding:4px}
 @media(max-width:700px){#sync{display:none}}
 </style>
 <header id="top">
-  <span class="brand">AIM COACH</span><span class="lines"></span>
+  <img src="assets/ui/emblem.png" alt="" style="width:24px;height:24px"><span class="brand">AIM COACH · FOR DEADLOCK</span><span class="chip" title="Unofficial fan-made tool, not affiliated with Valve">FAN-MADE</span><span class="lines"></span>
   <span class="chip" id="sync">Local</span>
   <button class="ghost" id="gear" aria-label="Settings">⚙</button>
   <claude-share></claude-share>
@@ -67,13 +67,15 @@ input[type=color]{padding:4px}
 #tabs{display:contents}
 .item{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;height:38px;padding:0 12px;font:600 18px var(--head);font-stretch:87%;letter-spacing:.03em;text-transform:uppercase;color:#cfc6b3;border-radius:3px;cursor:pointer;white-space:nowrap;position:relative;isolation:isolate;transition:background .12s,transform .15s}
 .item:after{display:none}
+.item i{flex:none;width:26px;height:20px;margin-right:10px;background:currentColor;-webkit-mask:var(--pic) center/contain no-repeat;mask:var(--pic) center/contain no-repeat}
 .item:hover{background:#e5dbc41c;transform:translateX(3px)}
 .item:focus-visible{outline:2px solid var(--bright);outline-offset:2px}
 .item.on{background:none;color:var(--paper-ink);transform:rotate(var(--tilt,-1.2deg))}
 .paper{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none;shape-rendering:geometricPrecision}
 .paper .far{fill:#0003;transform:translate(1px,5px)}.paper .near{fill:#0006;transform:translate(0,2px)}.paper .edge{fill:#a8956c}.paper .face{fill:var(--paper)}.paper .marks{fill:none;stroke:#a8956c;stroke-width:.65;opacity:.45;stroke-linecap:round}
-#views{position:absolute;inset:0 0 0 236px;overflow-y:auto;background:linear-gradient(90deg,#0f1211f0 0,#0f1211e0 55%,#0f1211c8),repeating-radial-gradient(circle at 85% 35%,transparent 0 98px,#ffffff07 99px 100px)}
-body.playing #views,body.playing #nav,body.playing #shade{display:none}
+#scene{position:absolute;inset:0;background:#111413 center/cover;filter:saturate(.8)}#scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f1211f2 0,#0f1211cc 34%,#0f121166 74%,#0f121199),linear-gradient(#0f121100 30%,#0f1211d9 70%,#0f1211f5)}
+#views{position:absolute;inset:0 0 0 236px;overflow-y:auto}
+body.playing #views,body.playing #nav,body.playing #shade,body.playing #scene{display:none}
 @media(max-width:899px){
   #shade{display:none}
   #nav{right:0;bottom:auto;width:auto;flex-direction:row;flex-wrap:wrap;gap:4px 6px;padding:10px 12px 12px;background:#0f1211f5;border-bottom:1px solid var(--gold2)}
@@ -105,6 +107,7 @@ body.playing #views,body.playing #nav,body.playing #shade{display:none}
 <main id="stage">
   <canvas id="cv"></canvas>
   <div id="hud" hidden><div id="hudT"></div><div id="bar"><div id="barF"></div></div></div>
+  <div id="scene" aria-hidden="true"></div>
   <div id="shade" aria-hidden="true"></div>
   <nav id="nav" aria-label="Sections"><h2>MENU</h2><div id="tabs"></div></nav>
 
@@ -129,25 +132,41 @@ body.playing #views,body.playing #nav,body.playing #shade{display:none}
       .act{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--dim)}
       .act b{color:var(--ink);font-family:var(--head)}
       </style>
-      <header class="title"><div class="tag">Today</div><h1>Aim Coach</h1><hr><p class="lead">One skill at a time, measured honestly.</p></header>
+      <style>
+      .heroCard{position:relative;min-height:330px;border:1px solid var(--gold2);border-radius:3px;overflow:hidden;background:#121211 center/cover;box-shadow:inset 0 0 0 3px #161918,inset 0 0 0 4px #7e6b4780}
+      .heroCard .rings{position:absolute;inset:0;background:repeating-radial-gradient(circle at 74% 55%,transparent 0 78px,#ffffff0b 79px 80px),linear-gradient(90deg,#0f1211f0 0,#0f1211b0 45%,#0f121140)}
+      .heroCard .who{position:absolute;right:0;bottom:0;height:100%;max-width:62%;object-fit:contain;object-position:100% 100%;filter:drop-shadow(0 12px 24px #000a);-webkit-mask-image:linear-gradient(#000 70%,transparent 98%);mask-image:linear-gradient(#000 70%,transparent 98%)}
+      .heroCard .copy{position:relative;padding:20px;display:grid;gap:10px;max-width:60%;align-content:start}
+      .heroCard .logo{height:72px;width:100%;object-fit:contain;object-position:0 50%;filter:drop-shadow(0 4px 14px #000c)}
+      .heroCard .gun{font:700 13px var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+      .gunStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:13px;color:var(--dim)}
+      .gunStats b{font:700 16px var(--head);color:var(--cream)}
+      @media(max-width:600px){.heroCard .copy{max-width:100%}.heroCard .who{opacity:.45}}
+      .foot{font-size:12px;color:#8d887c;border-top:1px solid #49463e80;padding-top:10px}
+      </style>
+      <header class="title"><div class="tag">Today</div><h1>Aim Coach</h1><hr><p class="lead">Your hero, your gun, one skill at a time.</p></header>
       <div class="hero">
+        <div class="heroCard" id="heroCard"></div>
         <div class="panel focus" id="focusPanel"></div>
+      </div>
+      <div class="hero">
         <div class="panel">
           <h3>Skill profile</h3>
           <div class="radarBox"><svg id="radar" viewBox="0 0 300 300" role="img" aria-label="Skill radar"></svg>
             <div class="overall"><span class="small">OVERALL</span><b id="overall">–</b><div class="dimList" id="dimList"></div></div></div>
           <p class="small" id="profNote"></p>
         </div>
-      </div>
-      <div class="cols">
         <div class="panel">
           <h3 id="planT">Today's session</h3>
           <p class="muted" id="planSub"></p>
           <div class="plan" id="plan"></div>
           <div class="row"><button class="ghost" id="planGo">Start session</button><button class="ghost" id="assessGo2">Take assessment</button></div>
         </div>
+      </div>
+      <div class="cols">
         <div class="panel"><h3>Recent runs</h3><div class="list" id="recent"></div><div class="act" id="glance"></div></div>
       </div>
+      <p class="foot">Unofficial fan-made trainer, not affiliated with or endorsed by Valve. Deadlock, its heroes, art and voice lines belong to Valve. Gun stats from the community Deadlock API (snapshot of 17 Dec 2026); they change with patches.</p>
     </section>
 
     <section class="view" id="v-skills" hidden>
@@ -182,6 +201,8 @@ body.playing #views,body.playing #nav,body.playing #shade{display:none}
       .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:10px}
       .card{background:#2b2926e6;border:1px solid var(--line);border-radius:3px;padding:16px;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;height:232px;transition:border-color .12s,transform .12s,background .12s}
       .card:hover{background:#3f3c36;border-color:var(--gold);transform:translateY(-3px)}
+      .card .ico{width:34px;height:28px;background:var(--gold);-webkit-mask:var(--pic) left center/contain no-repeat;mask:var(--pic) left center/contain no-repeat}
+      .card{grid-template-rows:auto auto auto 1fr auto!important;height:262px!important}
       .card h3{font:700 23px var(--head);font-stretch:87%;text-transform:uppercase;letter-spacing:.02em;color:var(--cream)}
       .tag{font:600 12px var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);justify-self:start}
       .card p{margin:0;font-size:14px;color:var(--dim)}
@@ -191,7 +212,7 @@ body.playing #views,body.playing #nav,body.playing #shade{display:none}
       .toggle{display:flex;align-items:center;gap:10px;font:600 16px var(--head);text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
       .toggle input{width:20px;min-height:20px;accent-color:var(--green)}
       </style>
-      <header class="title"><div class="tag">Free play</div><h1>Train</h1><hr></header>
+      <header class="title"><div class="tag">Free play</div><h1>Train</h1><hr><p class="lead">Hold left mouse to fire your hero's gun, R to reload. Bullets travel at the gun's real speed, so lead moving targets.</p></header>
       <div class="row">
         <label class="toggle"><input type="checkbox" id="adaptive"> Adaptive difficulty</label>
         <span class="small">Targets shrink or speed up as you improve, so every run stays near 80% success. Turn off for comparable scores.</span>
@@ -206,8 +227,15 @@ body.playing #views,body.playing #nav,body.playing #shade{display:none}
     </section>
 
     <section class="view" id="v-sens" hidden>
-      <header class="title"><div class="tag">Blind test</div><h1>Sensitivity</h1><hr><p class="lead">Five blind tests around your current sens. Each runs flicks, micro-adjusts and reactive tracking. The pick blends your score peak with the point where your flicks stop overshooting.</p></header>
+      <header class="title"><div class="tag">Fine-tune your eDPI</div><h1>Sensitivity</h1><hr><p class="lead">Two ways in. Live tune adjusts your sens as you play and settles on a value. The blind test runs five hidden sensitivities and picks the best from your scores. Run both on different days and trust the average.</p></header>
+      <div class="panel" id="tunePanel">
+        <h3>Live tune</h3>
+        <p class="muted">Your sens shifts a little between targets while you play: up when you're slow to reach targets or stop short, down when you overshoot or need many corrections. Steps shrink each time the direction flips, until it settles. You won't see the number until the end.</p>
+        <div class="row"><button id="tuneGo">Start live tune</button><label class="check"><input type="checkbox" id="tuneTrain"> Keep fine-tuning during normal training</label></div>
+        <div id="tuneOut"></div>
+      </div>
       <div class="panel">
+        <h3>Blind test</h3>
         <div class="row">
           <label style="flex:1 1 200px">Range<select id="sRange"><option value="wide">Wide (0.6× to 1.67×)</option><option value="narrow">Narrow (0.8× to 1.25×)</option></select></label>
           <label style="flex:1 1 200px">Length<select id="sLen"><option value="quick">Quick (~2 min)</option><option value="standard" selected>Standard (~3 min)</option><option value="thorough">Thorough (~5 min)</option></select></label>
@@ -297,6 +325,7 @@ body.playing #views,body.playing #nav,body.playing #shade{display:none}
   .thing:disabled{opacity:.38}.thing.right{opacity:1;background:#2f4a33;border-color:var(--green)}.thing.wrong{opacity:.85;border-color:var(--orange)}
   </style>
   <div class="modal" id="pause" hidden><div class="mcard"><h2>Paused</h2><p class="muted">The current drill picks up after a short countdown.</p><div class="row"><button id="resume">Resume</button><button class="ghost" id="quit">Quit</button></div></div></div>
+  <div class="modal" id="heroes" hidden><div class="mcard wide"><h2>Pick your hero</h2><p class="muted">Their gun sets your fire rate, magazine, reload, bullet speed and damage.</p><style>.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.plate{all:unset;position:relative;aspect-ratio:3/4;background:#111010 center/cover;border-radius:3px;box-shadow:0 0 0 1px #5d5440;filter:brightness(.75) saturate(.85);cursor:pointer;transition:filter .12s,transform .12s,box-shadow .12s}.plate:hover,.plate:focus-visible{filter:none;transform:scale(1.04);box-shadow:0 0 0 2px var(--gold),0 6px 16px #000a;z-index:2}.plate.on{filter:none;box-shadow:0 0 0 2px var(--bright),0 0 18px #f0dca859}.plate span{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 4px;font:700 12px var(--head);letter-spacing:.04em;text-transform:uppercase;text-align:center;color:var(--cream);background:linear-gradient(#0000,#000c)}.plate:after{display:none}</style><div class="plates" id="plates"></div><div class="row"><button class="ghost" id="heroX">Close</button></div></div></div>
   <div class="modal" id="lesson" hidden><div class="mcard" id="lessonCard"></div></div>
   <div class="modal" id="result" hidden><div class="mcard wide" id="resCard"></div></div>
   <div class="modal" id="settings" hidden>
@@ -306,7 +335,7 @@ body.playing #views,body.playing #nav,body.playing #shade{display:none}
         <label>Mouse DPI<input id="dpi" type="number" min="100" max="32000" step="50"></label>
         <label>Game<select id="game"></select></label>
         <label>In-game sens<input id="sens" type="number" min="0.0001" step="0.001"></label>
-        <label>Horizontal FOV<input id="fov" type="number" min="60" max="130" step="1"></label>
+        <label id="fovL">FOV<input id="fov" type="number" min="60" max="130" step="1"></label>
         <label id="customL" hidden>Yaw (deg per count at sens 1)<input id="custom" type="number" min="0.0001" step="0.0001"></label>
         <label>Crosshair<select id="xhair"><option value="cross">Cross</option><option value="dot">Dot</option><option value="circle">Circle</option></select></label>
         <label>Crosshair colour<input id="xc" type="color"></label>
